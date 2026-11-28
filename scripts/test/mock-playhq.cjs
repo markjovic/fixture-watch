@@ -141,8 +141,16 @@ global.fetch = async function (url, opts) {
     }
 
     if (path === '/users/api/user/teams') {
-      log({ kind: 'nc', call: 'teams-tab' });
-      return makeRes(200, JSON.stringify({ page: { totalCount: nc.teamsTabTotal || 0 }, data: [] }));
+      const body = JSON.parse(String(opts.body || '{}'));
+      log({ kind: 'nc', call: 'teams-tab', offset: body.offset, limit: body.limit });
+      const tt = nc.teamsTab || {};
+      if (tt.status) return makeRes(tt.status, tt.status === 403 ? WAF_BODY : 'err');
+      if (tt.noShape) return makeRes(200, JSON.stringify({ data: [] }));
+      if (tt.notArray) return makeRes(200, JSON.stringify({ page: { totalCount: 1 }, data: 'nope' }));
+      const all = tt.rows || [];
+      const total = typeof tt.totalCount === 'number' ? tt.totalCount : all.length;
+      const slice = tt.shortPage ? [] : all.slice(body.offset, body.offset + body.limit);
+      return makeRes(200, JSON.stringify({ page: { totalCount: total, currentPage: 1 }, data: slice }));
     }
 
     return makeRes(404, 'nc: unexpected path');

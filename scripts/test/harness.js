@@ -293,7 +293,7 @@ const NC_ENV = {
   NC_PLAYERS:   JSON.stringify([{ alias: 'p1', userId: 15890707, name: 'Penny' }]),
   NC_STATE_KEY: 'f'.repeat(64),
 };
-const NC_CFG  = { enabled: true, checkEveryHours: 6, expected: { teams: 2, registrations: 4 }, teamsTabCanary: true, regPageLimit: 10 };
+const NC_CFG  = { enabled: true, checkEveryHours: 6, expected: { teams: 2, registrations: 4 }, teamsTabSource: true, regPageLimit: 10 };
 const NC_COMP = 'FRI - 2026 MENA AUTUMN 9U';
 const ncTeams = [
   { teamId: '227878', teamName: 'Park Orchards 9U Storm' },
@@ -328,7 +328,7 @@ function ncSeeded(mutate) {
       failed: r.failed, approvalStatusRefId: r.approvalStatusRefId, firstSeen: '2026-11-28',
     };
   }
-  const st = { players: { p1: { teams: T, registrations: R, teamsTabNonEmpty: false, seeded: true } },
+  const st = { players: { p1: { teams: T, registrations: R, teamsTab: {}, seeded: true } },
                lastSuccess: null, lastAttempt: null, lastError: null };
   if (mutate) mutate(st);
   return st;
@@ -1096,12 +1096,14 @@ const SCENARIOS = [
 },
 
 {
-  name: '41 netball Teams-tab canary — silent at zero, one message when it wakes',
-  cfg: ncCfg(), env: NC_ENV, state: ncState(ncSeeded()), net: ncNet({ teamsTabTotal: 3 }),
+  name: '41 Teams tab empty — no message (spec test 14)',
+  cfg: ncCfg(), env: NC_ENV, state: ncState(ncSeeded()), net: ncNet({ teamsTab: { rows: [], totalCount: 0 } }),
   assert(c, ck) {
     ck('exit 0', c.code === 0, `exit ${c.code}\n${c.stdout.slice(-1500)}`);
-    ck('one canary message', c.pushes.length === 1 && /Teams tab now returns data/.test(c.pushes[0].title), JSON.stringify(c.titles()));
-    ck('and it is recorded so it never fires twice', c.stateOf('_netball.json').players.p1.teamsTabNonEmpty === true);
+    ck('it WAS called — it is a source now, not a canary', c.nc.some(x => x.call === 'teams-tab'), JSON.stringify(c.nc.map(x => x.call)));
+    ck('and said nothing', c.pushes.length === 0, JSON.stringify(c.titles()));
+    ck('teamsTab stays an empty map', JSON.stringify(c.stateOf('_netball.json').players.p1.teamsTab) === '{}');
+    ck('the retired canary flag is gone', !('teamsTabNonEmpty' in c.stateOf('_netball.json').players.p1));
   },
 },
 
@@ -1116,6 +1118,103 @@ const SCENARIOS = [
     ck('NO Netball Connect calls at all', c.nc.length === 0, JSON.stringify(c.nc));
     ck('the log says not due', /Netball Connect — not due/.test(c.stdout), c.stdout.slice(-600));
     ck('no alerts', c.pushes.length === 0, JSON.stringify(c.titles()));
+  },
+},
+
+{
+  name: '43 netball cadence — 30 min when healthy, 6 h only after an error',
+  cfg: ncCfg({ checkEveryMinutes: 30, errorBackoffMinutes: 360 }), env: NC_ENV, net: ncNet(),
+  // Healthy, last attempt 45 min ago: due.
+  state: ncState(ncSeeded(st => { st.lastAttempt = new Date(Date.now() - 45 * 60 * 1000).toISOString(); })),
+  assert(c, ck) {
+    ck('exit 0', c.code === 0, `exit ${c.code}\n${c.stdout.slice(-1200)}`);
+    ck('it checked — 45 min is past the healthy 30', c.nc.some(x => x.call === 'login'), JSON.stringify(c.nc));
+    ck('the banner names the healthy interval', /every 30 min ══/.test(c.stdout), c.stdout.slice(-900));
+  },
+},
+
+{
+  name: '44 netball error backoff — a failed login is not retried for 6 hours',
+  cfg: ncCfg({ checkEveryMinutes: 30, errorBackoffMinutes: 360 }), env: NC_ENV, net: ncNet(),
+  // Same 45 minutes, but the last run failed. The long interval applies.
+  state: ncState(ncSeeded(st => {
+    st.lastAttempt = new Date(Date.now() - 45 * 60 * 1000).toISOString();
+    st.lastError = { reason: 'login: rejected (wrong email/password?)', firstSeen: new Date(Date.now() - 45 * 60 * 1000).toISOString(), lastAlertAt: new Date(Date.now() - 45 * 60 * 1000).toISOString() };
+  })),
+  assert(c, ck) {
+    ck('exit 0', c.code === 0, `exit ${c.code}\n${c.stdout.slice(-1200)}`);
+    // ⚠️ THE WHOLE POINT. Frequent successful logins are harmless; repeated FAILED
+    // ones lock the account. So the backoff hangs off lastError, not off time alone.
+    ck('NO login attempt while backed off', c.nc.length === 0, JSON.stringify(c.nc));
+    ck('the log says it is backed off', /BACKED OFF after an error/.test(c.stdout), c.stdout.slice(-700));
+    ck('no alerts', c.pushes.length === 0, JSON.stringify(c.titles()));
+  },
+},
+
+{
+  name: '45 Teams tab first row — alerts, and asks for the row shape (spec test 15a)',
+  cfg: ncCfg(), env: NC_ENV, state: ncState(ncSeeded()),
+  net: ncNet({ teamsTab: { rows: [{ teamId: '999', teamName: 'Test Team' }], totalCount: 1 } }),
+  assert(c, ck) {
+    ck('exit 0', c.code === 0, `exit ${c.code}\n${c.stdout.slice(-1500)}`);
+    ck('exactly one alert', c.pushes.length === 1, JSON.stringify(c.titles()));
+    ck('titled new team on the Teams tab', c.pushes[0].title === 'Penny - new team on the Netball Connect Teams tab', c.pushes[0].title);
+    ck('it names the row', /Test Team/.test(c.pushes[0].message), c.pushes[0].message);
+    // ⚠️ No row has ever been observed, so the first one is the only chance to
+    // learn the shape. The alert asks for it rather than assuming field names.
+    ck('and asks for the row shape', /no longer empty - send the row shape/.test(c.pushes[0].message), c.pushes[0].message);
+    const tab = c.stateOf('_netball.json').players.p1.teamsTab;
+    ck('one row recorded', Object.keys(tab).length === 1, JSON.stringify(tab));
+    ck('only display text is stored', Object.values(tab)[0].display === 'Test Team' && Object.keys(Object.values(tab)[0]).sort().join() === 'display,firstSeen', JSON.stringify(tab));
+    ck('⚠️ the raw teamId is NOT in state', !JSON.stringify(tab).includes('999'), JSON.stringify(tab));
+  },
+},
+
+{
+  name: '46 Teams tab row disappears — one removal (spec test 15b)',
+  cfg: ncCfg(), env: NC_ENV,
+  state: ncState(ncSeeded(st => {
+    st.players.p1.teamsTab = { [nbw.stateKey(NC_ENV.NC_STATE_KEY, 'tteam', '999')]: { display: 'Test Team', firstSeen: '2026-11-29' } };
+  })),
+  net: ncNet({ teamsTab: { rows: [], totalCount: 0 } }),
+  assert(c, ck) {
+    ck('exit 0', c.code === 0, `exit ${c.code}\n${c.stdout.slice(-1500)}`);
+    ck('exactly one alert', c.pushes.length === 1, JSON.stringify(c.titles()));
+    ck('titled team gone from the Teams tab', c.pushes[0].title === 'Penny - team gone from the Netball Connect Teams tab', c.pushes[0].title);
+    ck('it names the row', c.pushes[0].message === 'Test Team', c.pushes[0].message);
+    ck('and it is gone from state', JSON.stringify(c.stateOf('_netball.json').players.p1.teamsTab) === '{}');
+  },
+},
+
+{
+  name: '47 Teams tab incomplete — an error, and it blocks NOTHING else',
+  cfg: ncCfg(), env: NC_ENV,
+  state: ncState(ncSeeded(st => { delete st.players.p1.registrations[ncKeyR('11111111-2222-3333-4444-000000000004')]; })),
+  net: ncNet({ teamsTab: { rows: [{ teamId: '999', teamName: 'Test Team' }], totalCount: 3, shortPage: true } }),
+  assert(c, ck) {
+    ck('exit 1', c.code === 1, `exit ${c.code}`);
+    ck('the teams-tab error is reported', c.pushes.some(p => /Netball Connect error/.test(p.title) && /teams-tab: got 0 of 3 - incomplete/.test(p.message)), JSON.stringify(c.pushes.map(p => p.message)));
+    ck('NO teams-tab removal alerts', !c.pushes.some(p => /gone from the Netball Connect Teams tab/.test(p.title)), JSON.stringify(c.titles()));
+    // ⚠️ Keyed separately, so it must not stop §4 or §8 diffing.
+    ck('the registration diff still ran', c.pushes.some(p => p.title === 'Penny - new netball registration'), JSON.stringify(c.titles()));
+    ck('teamsTab state untouched', JSON.stringify(c.stateOf('_netball.json').players.p1.teamsTab) === '{}');
+    ck('its failure state is keyed separately', !!c.stateOf('_netball.json').lastErrorTeamsTab && !c.stateOf('_netball.json').lastError);
+  },
+},
+
+{
+  name: '48 Teams tab row with no recognisable fields — keyed on canonical JSON',
+  cfg: ncCfg(), env: NC_ENV, state: ncState(ncSeeded()),
+  net: ncNet({ teamsTab: { rows: [{ zeta: 1, alpha: 'x' }], totalCount: 1 } }),
+  assert(c, ck) {
+    ck('exit 0', c.code === 0, `exit ${c.code}\n${c.stdout.slice(-1500)}`);
+    ck('it still alerts', c.pushes.length === 1 && /new team on the Netball Connect Teams tab/.test(c.pushes[0].title), JSON.stringify(c.titles()));
+    ck('and says the row was not recognised', /unrecognised row - check the Teams tab/.test(c.pushes[0].message), c.pushes[0].message);
+    ck('the row itself is NOT stored', !JSON.stringify(c.stateOf('_netball.json')).includes('zeta'));
+    // Key order must not change the identity, or every run would re-alert.
+    ck('canonical JSON sorts keys at every depth',
+      nbw.canonicalJson({ b: 1, a: { d: 2, c: [3, { f: 4, e: 5 }] } }) === '{"a":{"c":[3,{"e":5,"f":4}],"d":2},"b":1}',
+      nbw.canonicalJson({ b: 1, a: { d: 2, c: [3, { f: 4, e: 5 }] } }));
   },
 },
 
