@@ -14,6 +14,19 @@
         }
       },
       "registrations": {
+        "8cd8c7cc83114e1a": {
+          "competitionName": "2027 MENA - Club Competition AUTUMN SAT 11U to OPEN + ALL ABILITIES",
+          "membershipType": "Junior Player",
+          "paymentStatus": "Registered",
+          "expiryDate": "2027-12-31",
+          "divisionId": 57603,
+          "hasTeam": false,
+          "deRegistered": false,
+          "deRegisterStarted": false,
+          "failed": false,
+          "approvalStatusRefId": null,
+          "firstSeen": "2026-11-28"
+        },
         "33e55f055f8d3a08": {
           "competitionName": "MENA - Club Competition SPRING FRI 9 & U NETSETGO",
           "membershipType": "Junior Player",
@@ -71,7 +84,7 @@
       "seeded": true
     }
   },
-  "lastSuccess": "2026-11-28T08:55:39.537Z",
-  "lastAttempt": "2026-11-28T08:55:39.537Z",
+  "lastSuccess": "2026-11-28T20:00:50.140Z",
+  "lastAttempt": "2026-11-28T20:00:50.140Z",
   "lastError": null
 }
