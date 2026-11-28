@@ -988,29 +988,43 @@ async function runNetballConnect(ctx) {
     if (!p || !p.alias || typeof p.userId !== 'number') { failures.push('Netball Connect: every NC_PLAYERS entry needs an alias and a numeric userId'); return; }
   }
 
-  const CHECK_EVERY_H = Number.isFinite(NC.checkEveryHours) && NC.checkEveryHours > 0 ? NC.checkEveryHours : 6;
+  // ⚠️ TWO NUMBERS, BECAUSE THEY GUARD TWO DIFFERENT THINGS.
+  // A healthy check is 3-4 calls and is nearly free, so there is no reason for it
+  // to be slower than the PlayHQ cadence — a new registration should land on the
+  // phone in half an hour, not six. What is genuinely risky is REPEATED FAILED
+  // LOGINS, which is how an account gets locked. So the long wait applies only
+  // after an error, and the healthy path runs at the pass cadence.
+  // (The spec said a flat 6 hours. That conflated the two.)
+  const CHECK_EVERY_MIN = Number.isFinite(NC.checkEveryMinutes) && NC.checkEveryMinutes > 0 ? NC.checkEveryMinutes
+                        : Number.isFinite(NC.checkEveryHours) && NC.checkEveryHours > 0 ? NC.checkEveryHours * 60
+                        : 30;
+  const ERROR_BACKOFF_MIN = Number.isFinite(NC.errorBackoffMinutes) && NC.errorBackoffMinutes > 0 ? NC.errorBackoffMinutes : 360;
   const EXPECTED      = NC.expected || { teams: 2, registrations: 4 };
-  const CANARY        = NC.teamsTabCanary !== false;
+  // Off-switch only. The old `teamsTabCanary` name is still honoured so an
+  // un-updated watch.json cannot silently turn the source on or off.
+  const TAB_SOURCE    = NC.teamsTabSource !== false && NC.teamsTabCanary !== false;
   const PAGE_LIMIT    = Number.isFinite(NC.regPageLimit) && NC.regPageLimit > 0 ? NC.regPageLimit : 10;
 
   const state = readJson(NETBALL_ST, null) || { players: {}, lastSuccess: null, lastAttempt: null, lastError: null };
   if (!state.players) state.players = {};
 
-  // ⚠️ THE CADENCE GATE IS ON lastAttempt, NOT lastSuccess — DELIBERATELY.
-  // Gating on success would retry a wrong password every 30 minutes, which is 48
-  // logins a day at an account that can lock out. Spec §11.3: at most one login
-  // per run and no tight retry loops. A failure therefore waits the full interval
-  // like a success does.
+  // ⚠️ THE GATE IS ON lastAttempt, NOT lastSuccess — DELIBERATELY. Gating on
+  // success would retry a wrong password every single pass. The interval it is
+  // measured against is the one that depends on whether the last run failed.
+  const inBackoff   = !!((state.lastError && state.lastError.reason) || (state.lastErrorTeamsTab && state.lastErrorTeamsTab.reason));
+  const dueAfterMin = inBackoff ? ERROR_BACKOFF_MIN : CHECK_EVERY_MIN;
   const sinceAttempt = state.lastAttempt ? (nowMs - Date.parse(state.lastAttempt)) : Infinity;
-  if (!NC_NOW && Number.isFinite(sinceAttempt) && sinceAttempt < CHECK_EVERY_H * 3600000) {
-    console.log(`\n══ Netball Connect — not due (last attempt ${Math.round(sinceAttempt / 60000)} min ago, every ${CHECK_EVERY_H}h)`);
+  if (!NC_NOW && Number.isFinite(sinceAttempt) && sinceAttempt < dueAfterMin * 60000) {
+    console.log(`\n══ Netball Connect — not due (last attempt ${Math.round(sinceAttempt / 60000)} min ago, every ${dueAfterMin} min${inBackoff ? ' — BACKED OFF after an error' : ''})`);
     return;
   }
 
-  console.log(`\n══ Netball Connect  ·  ${players.length} player(s)  ·  every ${CHECK_EVERY_H}h ══`);
+  console.log(`\n══ Netball Connect  ·  ${players.length} player(s)  ·  every ${dueAfterMin} min${inBackoff ? ' (error backoff)' : ''} ══`);
   const client = netballClient.createClient({ email, password: pw, log: (m) => console.log(m) });
-  const ncAlerts = [];
-  const reasons  = [];
+  const ncAlerts    = [];
+  const ncTabAlerts = [];
+  const reasons     = [];
+  const tabReasons  = [];
   const today    = new Date(nowMs).toISOString().slice(0, 10);
 
   state.lastAttempt = new Date(nowMs).toISOString();
@@ -1024,7 +1038,11 @@ async function runNetballConnect(ctx) {
     console.log('  nc: login ok');
 
     for (const p of players) {
-      const ps = state.players[p.alias] || { teams: {}, registrations: {}, teamsTabNonEmpty: false };
+      const ps = state.players[p.alias] || { teams: {}, registrations: {}, teamsTab: {} };
+      // Migration from the canary era: teamsTabNonEmpty was a boolean and the tab
+      // has only ever been empty, so an empty map is the correct carry-over.
+      if (!ps.teamsTab) ps.teamsTab = {};
+      delete ps.teamsTabNonEmpty;
       const seeded = Object.keys(ps.teams || {}).length > 0 || Object.keys(ps.registrations || {}).length > 0 || ps.seeded === true;
       let tCount = null, rCount = null;
 
@@ -1051,10 +1069,24 @@ async function runNetballConnect(ctx) {
         if (seeded) ncAlerts.push(...events.map(e => ({ ev: e, name: p.name || p.alias })));
       }
 
-      // ── the Teams-tab canary (§4.1) — info only, once, never an error ──────
-      if (CANARY && !ps.teamsTabNonEmpty) {
-        const tt = await client.teamsTab(p.alias, p.userId);
-        if (tt.kind === 'ok' && tt.totalCount > 0) { ps.teamsTabNonEmpty = true; ncAlerts.push({ canary: true }); }
+      // ── the Teams tab (§4.1) — the SECOND team source, from 2026-11-29 ────
+      // §4 above stays primary; this runs alongside it every run. Its errors are
+      // keyed SEPARATELY so a teams-tab fault cannot suppress or delay the error
+      // alerting for the other two fetches, and cannot block their diffs.
+      if (TAB_SOURCE) {
+        const wasEmpty = Object.keys(ps.teamsTab || {}).length === 0;
+        const tt = await client.teamsTab(p.alias, p.userId, PAGE_LIMIT);
+        if (tt.kind !== 'ok') { tabReasons.push(tt.reason); console.log(`  ✖ ${tt.reason}`); }
+        else {
+          const recs = nb.tabRecords(tt.rows, hmacKey);
+          const { events, nextState } = nb.diffTeamsTab(ps.teamsTab || {}, recs, today);
+          ps.teamsTab = nextState;
+          // ⚠️ NOT GATED ON `seeded`. The tab has always been empty, so {} is the
+          // honest baseline and the FIRST REAL ROW MUST ALERT rather than being
+          // swallowed by seeding — that row is the whole reason this is a source.
+          for (const built of nb.tabAlerts(events, p.name || p.alias, wasEmpty)) ncTabAlerts.push(built);
+          if (recs.length) console.log(`  nc[${p.alias}]: teams-tab rows=${recs.length}`);
+        }
       }
 
       // ── first run: ONE summary, never an alert per existing item (§5) ──────
@@ -1071,13 +1103,18 @@ async function runNetballConnect(ctx) {
   }
 
   // ── turn the events into Pushover alerts ───────────────────────────────────
-  const canaryFired = ncAlerts.some(a => a.canary);
   const byName = new Map();
-  for (const a of ncAlerts) { if (a.canary) continue; if (!byName.has(a.name)) byName.set(a.name, []); byName.get(a.name).push(a.ev); }
+  for (const a of ncAlerts) { if (!byName.has(a.name)) byName.set(a.name, []); byName.get(a.name).push(a.ev); }
   for (const [name, evs] of byName) for (const built of nb.alertsFor(evs, name)) alerts.push({ key: 'nc', ...built });
-  if (canaryFired) alerts.push({ key: 'nc', ...nb.canaryAlert() });
+  // Teams-tab alerts are emitted one per event rather than through the >3
+  // combining rule: there has never been more than zero rows, and the
+  // "no longer empty" line must not be lost inside a rolled-up message.
+  for (const built of ncTabAlerts) alerts.push({ key: 'nc', ...built });
 
   // ── errors: once per failure state, with a 24h reminder (§6) ──────────────
+  // ⚠️ TWO KEYS. The teams-tab is a separate source with its own failure state, so
+  // a persistent fault there cannot hold the 24h reminder for a login or
+  // registrations failure, and vice versa.
   if (reasons.length) {
     const d = nb.errorDecision(state.lastError, reasons[0], nowMs);
     state.lastError = d.next;
@@ -1087,8 +1124,21 @@ async function runNetballConnect(ctx) {
   } else {
     if (state.lastError) { alerts.push({ key: 'nc', ...nb.recoveryAlert() }); console.log('  nc: recovered'); }
     state.lastError = null;
-    state.lastSuccess = new Date(nowMs).toISOString();
   }
+
+  if (tabReasons.length) {
+    const d = nb.errorDecision(state.lastErrorTeamsTab, tabReasons[0], nowMs);
+    state.lastErrorTeamsTab = d.next;
+    if (d.alert) alerts.push({ key: 'nc', ...nb.errorAlert(tabReasons[0]) });
+    else console.log('  (teams-tab error alert suppressed — same reason as last time, under 24h)');
+    for (const why of tabReasons) failures.push(`Netball Connect: ${why}`);
+  } else {
+    if (state.lastErrorTeamsTab) { alerts.push({ key: 'nc', ...nb.recoveryAlert() }); console.log('  nc: teams-tab recovered'); }
+    state.lastErrorTeamsTab = null;
+  }
+
+  // lastSuccess means EVERY fetch validated, teams tab included.
+  if (!reasons.length && !tabReasons.length) state.lastSuccess = new Date(nowMs).toISOString();
 
   // ⚠️ ONE STATE FILE, ONE KEY, ALL OR NOTHING. Every netball alert carries
   // key 'nc', so if any of them is rejected by Pushover the whole write is held
