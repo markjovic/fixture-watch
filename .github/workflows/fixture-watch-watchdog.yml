@@ -30,6 +30,12 @@ name: Fixture Watch Watchdog
 
 on:
   workflow_dispatch:
+    inputs:
+      nc_now:
+        description: 'Netball Connect: ignore the cadence gate and check it in this run'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -112,4 +118,13 @@ jobs:
           set -o pipefail
           # No --force: the script applies its own Melbourne-time gate, so a fire
           # delivered in the quiet period exits in a couple of seconds.
-          node scripts/fixture-watch.js
+          #
+          # --nc-now skips ONLY the Netball Connect cadence gate, never the
+          # Melbourne window and never the PlayHQ cadence. The gate exists so a
+          # wrong password cannot be retried into an account lockout (the healthy
+          # cadence is 30 minutes; 6 hours applies only while an error is set), so
+          # this is a
+          # deliberate manual override and not something a schedule ever passes.
+          ARGS=''
+          if [ "${{ inputs.nc_now }}" = "true" ]; then ARGS='--nc-now'; fi
+          node scripts/fixture-watch.js $ARGS
