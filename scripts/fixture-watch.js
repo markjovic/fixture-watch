@@ -1011,7 +1011,12 @@ async function runNetballConnect(ctx) {
   // ⚠️ THE GATE IS ON lastAttempt, NOT lastSuccess — DELIBERATELY. Gating on
   // success would retry a wrong password every single pass. The interval it is
   // measured against is the one that depends on whether the last run failed.
-  const inBackoff   = !!((state.lastError && state.lastError.reason) || (state.lastErrorTeamsTab && state.lastErrorTeamsTab.reason));
+  // ⚠️ ONLY `lastError` backs the source off, NOT `lastErrorTeamsTab`. The 6-hour
+  // backoff exists for one reason: repeated FAILED LOGINS lock the account. The
+  // Teams tab is a read AFTER a successful login, so a fault there cannot lock
+  // anything — backing off on it would buy no safety and silence the registration
+  // checks for 6 hours. Its error still alerts once per failure state (§6).
+  const inBackoff   = !!(state.lastError && state.lastError.reason);
   const dueAfterMin = inBackoff ? ERROR_BACKOFF_MIN : CHECK_EVERY_MIN;
   const sinceAttempt = state.lastAttempt ? (nowMs - Date.parse(state.lastAttempt)) : Infinity;
   if (!NC_NOW && Number.isFinite(sinceAttempt) && sinceAttempt < dueAfterMin * 60000) {
