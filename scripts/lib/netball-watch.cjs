@@ -100,6 +100,82 @@ const STORED_REG  = (r, firstSeen) => ({
   failed: r.failed, approvalStatusRefId: r.approvalStatusRefId, firstSeen,
 });
 
+// ─── Teams tab (§4.1) — the SECOND team source, from 2026-11-29 ─────────────
+// It was a canary until the spec change: it has always returned totalCount 0, so
+// NO ROW HAS EVER BEEN SEEN. Everything here is written not to assume a field name
+// that might not exist, because the first real row is also the first evidence.
+//
+// Key, in order of preference:
+//   1. `teamId`, else `id` → HMAC over "tteam:<value>", so it is stable if the row
+//      is ever re-served with different display text;
+//   2. otherwise the HMAC of the row's CANONICAL JSON — keys sorted at every depth
+//      so property order cannot change the key.
+// The fallback is weaker on purpose: a row with no id is identified by its whole
+// content, so any edit to it reads as a removal plus an addition. That is noisy but
+// honest, and it beats inventing an identifier.
+function canonicalJson(v) {
+  if (v === null || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v);
+  if (Array.isArray(v)) return `[${v.map(canonicalJson).join(',')}]`;
+  return `{${Object.keys(v).sort().map(k => `${JSON.stringify(k)}:${canonicalJson(v[k])}`).join(',')}}`;
+}
+
+function tabRecords(rows, hmacKey) {
+  const out = [];
+  const seen = new Set();
+  for (const row of (rows || [])) {
+    const r = (row && typeof row === 'object') ? row : {};
+    const id = r.teamId != null ? String(r.teamId).trim()
+             : r.id     != null ? String(r.id).trim() : '';
+    const key = id
+      ? stateKey(hmacKey, 'tteam', id)
+      : stateKey(hmacKey, 'tteam-json', canonicalJson(r));
+    if (seen.has(key)) continue;
+    seen.add(key);
+    // ⚠️ DISPLAY TEXT ONLY IS STORED. Never the row — its shape is unknown and it
+    // may hold anything, in a public repo.
+    const display = (typeof r.teamName === 'string' && r.teamName.trim()) ? r.teamName.trim()
+                  : (typeof r.name === 'string' && r.name.trim()) ? r.name.trim()
+                  : '(unrecognised row - check the Teams tab)';
+    out.push({ stateKey: key, display });
+  }
+  return out;
+}
+
+function diffTeamsTab(prev, next, today) {
+  const events = [];
+  const nextState = {};
+  const prevKeys = new Set(Object.keys(prev || {}));
+  for (const r of next) {
+    const was = (prev || {})[r.stateKey];
+    if (!was) events.push({ type: 'tab-added', rec: r });
+    nextState[r.stateKey] = { display: r.display, firstSeen: (was && was.firstSeen) || today };
+    prevKeys.delete(r.stateKey);
+  }
+  for (const gone of prevKeys) {
+    events.push({ type: 'tab-removed', rec: { stateKey: gone, display: (prev[gone] || {}).display || '(unknown)' } });
+  }
+  return { events, nextState };
+}
+
+// The first time the tab is non-empty is the first time anyone has seen its row
+// shape, and the spec cannot name its fields until someone does.
+const TAB_FIRST_LINE = 'Teams tab is no longer empty - send the row shape to the Netball chat so the spec can name its fields.';
+
+function tabAlerts(events, name, wasEmpty) {
+  const out = [];
+  let firstAdded = true;
+  for (const ev of events) {
+    if (ev.type === 'tab-added') {
+      const lines = [ev.rec.display];
+      if (wasEmpty && firstAdded) { lines.push(TAB_FIRST_LINE); firstAdded = false; }
+      out.push({ title: `${name} - new team on the Netball Connect Teams tab`, lines, priority: 0, url: NC_URL, urlTitle: NC_URL_TITLE });
+    } else {
+      out.push({ title: `${name} - team gone from the Netball Connect Teams tab`, lines: [ev.rec.display], priority: 0, url: NC_URL, urlTitle: NC_URL_TITLE });
+    }
+  }
+  return out;
+}
+
 // ─── Diffs ───────────────────────────────────────────────────────────────────
 // ⚠️ A REMOVAL IS ONLY EVER REPORTED FROM A FETCH THAT FULLY SUCCEEDED AND
 // VALIDATED. The caller must not invoke these with a partial list — an incomplete
@@ -266,6 +342,7 @@ const recoveryAlert = () => ({
 
 module.exports = {
   stateKey, auDate, teamRecords, regRecords, diffTeams, diffRegs,
+  canonicalJson, tabRecords, diffTeamsTab, tabAlerts, TAB_FIRST_LINE,
   messageFor, alertsFor, seedAlert, canaryAlert,
   errorDecision, errorAlert, recoveryAlert,
   WATCHED_REG_FIELDS, NC_URL, NC_URL_TITLE, ERROR_REMINDER_MS,

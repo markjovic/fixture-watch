@@ -248,24 +248,52 @@ function createClient(o) {
     return { kind: 'ok', rows: [...rows.values()], totalCount };
   }
 
-  // ─── §4.1 · the Teams-tab endpoint — NOT the source, optional canary ───────
-  // Returns totalCount 0 for Penny despite two allocations, which is why the
-  // website's Teams tab says "No data". Watched only so we learn if it ever starts
-  // working. An HTTP error here is logged as a status and never alerts.
-  async function teamsTab(alias, userId) {
-    let res;
-    try {
-      res = await ncFetch(`https://${API_HOST}/users/api/user/teams`, {
+  // ─── §4.1 · the Teams-tab endpoint — SECOND TEAM SOURCE (2026-11-29) ──────
+  // It was a canary; the spec change promoted it. §4 stays the PRIMARY team
+  // source and this runs alongside it, every run, for every player.
+  //
+  // ⚠️ IT HAS ALWAYS RETURNED totalCount 0, so no row has ever been observed. The
+  // paging and validation below are therefore written to the envelope, which HAS
+  // been seen, and nothing assumes anything about a row.
+  async function teamsTab(alias, userId, limit) {
+    const LIMIT = Number.isFinite(limit) && limit > 0 ? limit : 10;
+    const rows = [];
+    let totalCount = null;
+    const MAX_PAGES = 50;
+
+    for (let offset = 0, page = 0; page < MAX_PAGES; offset += LIMIT, page++) {
+      const r = await once(`teams-tab ${alias}`, () => ncFetch(`https://${API_HOST}/users/api/user/teams`, {
         method: 'POST',
         headers: { ...authed(), 'Content-Type': 'application/json', 'sourcesystem': 'WebRegistration' },
-        body: JSON.stringify({ userId, limit: 10, offset: 0 }),
-      });
-    } catch (_) { return { kind: 'skip' }; }
-    if (res.status !== 200) { log(`  nc[${alias}]: teams-tab HTTP ${res.status}`); return { kind: 'skip' }; }
-    const b = await body(res, 'teams-tab');
-    if (b.kind !== 'ok') return { kind: 'skip' };
-    const n = b.json && b.json.page && b.json.page.totalCount;
-    return { kind: 'ok', totalCount: typeof n === 'number' ? n : 0 };
+        body: JSON.stringify({ userId, limit: LIMIT, offset }),
+      }));
+      if (r.kind === 'error') return r;
+      const { res } = r;
+      if (res.status === 403) return { kind: 'error', reason: `teams-tab: blocked (WAF)` };
+      if (res.status !== 200) return { kind: 'error', reason: `teams-tab: HTTP ${res.status}` };
+
+      const b = await body(res, 'teams-tab');
+      if (b.kind !== 'ok') return b;
+      const j = b.json;
+      if (!j || !j.page || typeof j.page.totalCount !== 'number') {
+        return { kind: 'error', reason: 'teams-tab: page.totalCount missing - format changed' };
+      }
+      if (!Array.isArray(j.data)) {
+        return { kind: 'error', reason: 'teams-tab: data is not an array - format changed' };
+      }
+      if (totalCount === null) totalCount = j.page.totalCount;
+
+      if (j.data.length === 0) break;          // an empty page ends the loop
+      rows.push(...j.data);
+      if (rows.length >= totalCount) break;
+    }
+
+    // ⚠️ INCOMPLETE IS AN ERROR, NEVER A SHORT LIST — a short list would read as
+    // every missing row having been removed.
+    if (rows.length !== totalCount) {
+      return { kind: 'error', reason: `teams-tab: got ${rows.length} of ${totalCount} - incomplete` };
+    }
+    return { kind: 'ok', rows, totalCount };
   }
 
   return { login, teams, registrations, teamsTab };
