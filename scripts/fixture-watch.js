@@ -1078,6 +1078,7 @@ async function runNetballConnect(ctx) {
       // §4 above stays primary; this runs alongside it every run. Its errors are
       // keyed SEPARATELY so a teams-tab fault cannot suppress or delay the error
       // alerting for the other two fetches, and cannot block their diffs.
+      if (!TAB_SOURCE) console.log(`  nc[${p.alias}]: teams-tab OFF (teamsTabSource false)`);
       if (TAB_SOURCE) {
         const wasEmpty = Object.keys(ps.teamsTab || {}).length === 0;
         const tt = await client.teamsTab(p.alias, p.userId, PAGE_LIMIT);
@@ -1090,7 +1091,11 @@ async function runNetballConnect(ctx) {
           // honest baseline and the FIRST REAL ROW MUST ALERT rather than being
           // swallowed by seeding — that row is the whole reason this is a source.
           for (const built of nb.tabAlerts(events, p.name || p.alias, wasEmpty)) ncTabAlerts.push(built);
-          if (recs.length) console.log(`  nc[${p.alias}]: teams-tab rows=${recs.length}`);
+          // ⚠️ ALWAYS LOG, including rows=0. The tab has never returned a row, so
+          // if silence meant "fine" there would be no way to tell a working empty
+          // fetch from the source not running at all — which is exactly the hole
+          // that hid the fast-publish regression for three days.
+          console.log(`  nc[${p.alias}]: teams-tab rows=${recs.length} of ${tt.totalCount}${events.length ? ` events=${events.length}` : ''}`);
         }
       }
 
