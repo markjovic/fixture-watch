@@ -80,11 +80,12 @@
           "firstSeen": "2026-11-28"
         }
       },
-      "teamsTabNonEmpty": false,
-      "seeded": true
+      "seeded": true,
+      "teamsTab": {}
     }
   },
-  "lastSuccess": "2026-11-28T20:00:50.140Z",
-  "lastAttempt": "2026-11-28T20:00:50.140Z",
-  "lastError": null
+  "lastSuccess": "2026-11-28T22:47:05.926Z",
+  "lastAttempt": "2026-11-28T22:47:05.926Z",
+  "lastError": null,
+  "lastErrorTeamsTab": null
 }
