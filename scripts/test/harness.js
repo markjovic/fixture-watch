@@ -1199,6 +1199,9 @@ const SCENARIOS = [
     ck('the registration diff still ran', c.pushes.some(p => p.title === 'Penny - new netball registration'), JSON.stringify(c.titles()));
     ck('teamsTab state untouched', JSON.stringify(c.stateOf('_netball.json').players.p1.teamsTab) === '{}');
     ck('its failure state is keyed separately', !!c.stateOf('_netball.json').lastErrorTeamsTab && !c.stateOf('_netball.json').lastError);
+    // ⚠️ The backoff is a LOGIN-LOCKOUT guard. A tab fault is a read after a good
+    // login, so it must NOT slow the registration checks to 6-hourly.
+    ck('and it does NOT back the source off', !/BACKED OFF|error backoff/.test(c.stdout), c.stdout.slice(-600));
   },
 },
 
@@ -1215,6 +1218,47 @@ const SCENARIOS = [
     ck('canonical JSON sorts keys at every depth',
       nbw.canonicalJson({ b: 1, a: { d: 2, c: [3, { f: 4, e: 5 }] } }) === '{"a":{"c":[3,{"e":5,"f":4}],"d":2},"b":1}',
       nbw.canonicalJson({ b: 1, a: { d: 2, c: [3, { f: 4, e: 5 }] } }));
+  },
+},
+
+{
+  name: '49 a teams-tab fault does NOT slow the registration checks to 6-hourly',
+  // ⚠️ 30-min cadence ON PURPOSE. With the harness default of checkEveryHours: 6
+  // the healthy wait is ALSO 360 min, so the test could not tell a backoff from a
+  // normal gate — it passed for the wrong reason until this was pinned.
+  cfg: ncCfg({ checkEveryMinutes: 30, checkEveryHours: undefined }), env: NC_ENV,
+  state: ncState(ncSeeded(st => {
+    st.lastAttempt = new Date(Date.now() - 31 * 60000).toISOString();
+    st.lastErrorTeamsTab = { reason: 'teams-tab: got 0 of 3 - incomplete', since: '2026-11-29T00:00:00.000Z', lastAlert: '2026-11-29T00:00:00.000Z' };
+  })),
+  net: ncNet({ teamsTab: { rows: [], totalCount: 0 } }),
+  assert(c, ck) {
+    ck('exit 0', c.code === 0, `exit ${c.code}\n${c.stdout.slice(-1500)}`);
+    // 31 min since the last attempt. On the 30-min healthy cadence it is due; if
+    // the tab error counted toward the backoff it would be gated until 360 min.
+    // ⚠️ Anchored to the netball line. A bare /not due/ also matches PlayHQ's
+    // "complete-fixture team(s) not due this slot" and fails for the wrong reason.
+    ck('the run was NOT gated', !/Netball Connect — not due/.test(c.stdout), c.stdout.slice(-800));
+    ck('and it ran on the 30-min cadence, not 360', /Netball Connect {2}·.*every 30 min/.test(c.stdout), c.stdout.slice(-800));
+    ck('the tab recovered, so it says so', c.pushes.some(p => /recover/i.test(p.title) || /recover/i.test(p.message)), JSON.stringify(c.titles()));
+    ck('and the error key is cleared', !c.stateOf('_netball.json').lastErrorTeamsTab);
+  },
+},
+
+{
+  name: '50 a LOGIN fault still backs the whole source off — the lockout guard is intact',
+  cfg: ncCfg({ checkEveryMinutes: 30, checkEveryHours: undefined }), env: NC_ENV,
+  state: ncState(ncSeeded(st => {
+    st.lastAttempt = new Date(Date.now() - 31 * 60000).toISOString();
+    st.lastError = { reason: 'login: HTTP 401', since: '2026-11-29T00:00:00.000Z', lastAlert: '2026-11-29T00:00:00.000Z' };
+  })),
+  net: ncNet(),
+  assert(c, ck) {
+    ck('exit 0', c.code === 0, `exit ${c.code}\n${c.stdout.slice(-1500)}`);
+    ck('the run WAS gated', /Netball Connect — not due/.test(c.stdout), c.stdout.slice(-800));
+    ck('⚠️ at 360, not the 30 it would be without the error', /every 360 min/.test(c.stdout), c.stdout.slice(-800));
+    ck('and says why', /BACKED OFF/.test(c.stdout), c.stdout.slice(-800));
+    ck('⚠️ not one call was made after a bad password', c.nc.length === 0, JSON.stringify(c.nc.map(x => x.call)));
   },
 },
 
