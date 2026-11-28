@@ -49,12 +49,13 @@
     }
   ],
 
-  "_netballConnect": "Netball Connect (Squadi) — a THIRD SOURCE, not a PlayHQ tenant. Different vendor, different API, its own login, its own state file (state/_netball.json) and its own failure handling: it cannot stop the PlayHQ checks and they cannot stop it. ⚠️ NO PLAYER IDENTIFIERS LIVE HERE. The watched players, the login and the HMAC key are the NC_PLAYERS / NC_EMAIL / NC_PASSWORD / NC_STATE_KEY secrets, because this file is committed to a public repo. Absent secrets, a missing block or enabled:false and the whole source does nothing. checkEveryHours gates on the last ATTEMPT, not the last success, so a wrong password cannot be retried into an account lockout. `expected` is only used to flag an odd first run in the seeding message.",
+  "_netballConnect": "Netball Connect (Squadi) — a THIRD SOURCE, not a PlayHQ tenant. Different vendor, different API, its own login, its own state file (state/_netball.json) and its own failure handling: it cannot stop the PlayHQ checks and they cannot stop it. ⚠️ NO PLAYER IDENTIFIERS LIVE HERE. The watched players, the login and the HMAC key are the NC_PLAYERS / NC_EMAIL / NC_PASSWORD / NC_STATE_KEY secrets, because this file is committed to a public repo. Absent secrets, a missing block or enabled:false and the whole source does nothing. The cadence gates on the last ATTEMPT, not the last success, so a wrong password cannot be retried into an account lockout. TWO numbers because they guard two different things: checkEveryMinutes is the healthy cadence and matches the PlayHQ passes (a check is 3-4 calls and nearly free), while errorBackoffMinutes applies ONLY while lastError is set — repeated FAILED logins are the thing that locks an account, not frequent successful ones. `expected` is only used to flag an odd first run in the seeding message.",
   "netballConnect": {
     "enabled": true,
-    "checkEveryHours": 6,
+    "checkEveryMinutes": 30,
+    "errorBackoffMinutes": 360,
     "expected": { "teams": 2, "registrations": 4 },
-    "teamsTabCanary": true,
+    "teamsTabSource": true,
     "regPageLimit": 10
   },
 
