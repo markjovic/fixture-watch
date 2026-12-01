@@ -130,11 +130,25 @@
       "gn": "Saturday U13 Boys CR",
       "rn": "Round 8",
       "finals": false
+    },
+    "ccf425a6": {
+      "d": "2026-12-12",
+      "t": "11:45",
+      "v": "Vermont Secondary College",
+      "c": "Court 2",
+      "opp": "B13 Vermont Vultures 18",
+      "oppId": "0ca82bd2",
+      "home": false,
+      "st": "UPCOMING",
+      "gid": "ac2c5793",
+      "gn": "Saturday U13 Boys CR",
+      "rn": "Round 9",
+      "finals": false
     }
   },
   "rounds": {
     "gid": "ac2c5793",
-    "fetchedAt": "2026-11-28T00:00:15.584Z",
+    "fetchedAt": "2026-12-01T06:52:21.554Z",
     "list": [
       {
         "id": "1d1f98e0",
@@ -182,14 +196,14 @@
         "id": "2dee4df0",
         "name": "Round 7",
         "number": 7,
-        "current": true,
+        "current": false,
         "isFinalsRound": false
       },
       {
         "id": "9a6afc39",
         "name": "Round 8",
         "number": 8,
-        "current": false,
+        "current": true,
         "isFinalsRound": false
       },
       {
@@ -260,14 +274,13 @@
   "coverage": {
     "gid": "ac2c5793",
     "roundsInGrade": 17,
-    "fromRound": 7,
-    "currentRoundName": "Round 7",
+    "fromRound": 8,
+    "currentRoundName": "Round 8",
     "nonFinalsRoundsInGrade": 15,
-    "nonFinalsRounds": 9,
+    "nonFinalsRounds": 8,
     "covered": 2,
     "complete": false,
     "missing": [
-      "Round 9",
       "Round 10",
       "Round 11",
       "Round 12",
@@ -276,10 +289,10 @@
       "Round 15"
     ],
     "finalsRoundsInGrade": 2,
-    "lastGameDate": "2026-12-05",
-    "checkedAt": "2026-11-28T00:00:15.585Z"
+    "lastGameDate": "2026-12-12",
+    "checkedAt": "2026-12-01T06:52:21.576Z"
   },
   "firstSeenAt": "2026-11-15T09:15:39.262Z",
-  "lastChangeAt": "2026-11-28T00:00:15.586Z",
-  "lastCheckedAt": "2026-11-28T00:00:15.586Z"
+  "lastChangeAt": "2026-12-01T06:52:21.577Z",
+  "lastCheckedAt": "2026-12-01T06:52:21.577Z"
 }
