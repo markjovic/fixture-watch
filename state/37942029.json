@@ -121,7 +121,7 @@
       "d": "2026-12-05",
       "t": "11:45",
       "v": "The Rings (Ringwood)",
-      "c": "Court 1",
+      "c": "Court 3",
       "opp": "B13 Waverley 8",
       "oppId": "27d4cb93",
       "home": true,
@@ -144,11 +144,95 @@
       "gn": "Saturday U13 Boys CR",
       "rn": "Round 9",
       "finals": false
+    },
+    "23558a57": {
+      "d": "2027-01-30",
+      "t": "12:30",
+      "v": "Nunawading Basketball Centre",
+      "c": "Court 4",
+      "opp": "B13 Ashwood Wolves 2",
+      "oppId": "a4ec0b9a",
+      "home": true,
+      "st": "UPCOMING",
+      "gid": "ac2c5793",
+      "gn": "Saturday U13 Boys CR",
+      "rn": "Round 10",
+      "finals": false
+    },
+    "99ec77eb": {
+      "d": "2027-02-06",
+      "t": "10:15",
+      "v": "Box Hill High School",
+      "c": "Court 2",
+      "opp": "U13B Comets Astros",
+      "oppId": "adfc2c2b",
+      "home": true,
+      "st": "UPCOMING",
+      "gid": "ac2c5793",
+      "gn": "Saturday U13 Boys CR",
+      "rn": "Round 11",
+      "finals": false
+    },
+    "dbd9fec9": {
+      "d": "2027-02-13",
+      "t": "10:15",
+      "v": "Box Hill High School",
+      "c": "Court 2",
+      "opp": "B13 Heathmont Hornets 3",
+      "oppId": "ded29bf3",
+      "home": false,
+      "st": "UPCOMING",
+      "gid": "ac2c5793",
+      "gn": "Saturday U13 Boys CR",
+      "rn": "Round 12",
+      "finals": false
+    },
+    "3186dcf1": {
+      "d": "2027-02-20",
+      "t": "11:45",
+      "v": "The Rings (Ringwood)",
+      "c": "Court 1",
+      "opp": "B13 Waverley 8",
+      "oppId": "27d4cb93",
+      "home": false,
+      "st": "UPCOMING",
+      "gid": "ac2c5793",
+      "gn": "Saturday U13 Boys CR",
+      "rn": "Round 13",
+      "finals": false
+    },
+    "5f70d220": {
+      "d": "2027-02-27",
+      "t": "11:45",
+      "v": "The Rings (Ringwood)",
+      "c": "Court 1",
+      "opp": "B13 Vermont Vultures 18",
+      "oppId": "0ca82bd2",
+      "home": true,
+      "st": "UPCOMING",
+      "gid": "ac2c5793",
+      "gn": "Saturday U13 Boys CR",
+      "rn": "Round 14",
+      "finals": false
+    },
+    "8b2c31b9": {
+      "d": "2027-03-06",
+      "t": "12:30",
+      "v": "Nunawading Basketball Centre",
+      "c": "Court 4",
+      "opp": "B13 Ashwood Wolves 2",
+      "oppId": "a4ec0b9a",
+      "home": false,
+      "st": "UPCOMING",
+      "gid": "ac2c5793",
+      "gn": "Saturday U13 Boys CR",
+      "rn": "Round 15",
+      "finals": false
     }
   },
   "rounds": {
     "gid": "ac2c5793",
-    "fetchedAt": "2026-12-01T06:52:21.554Z",
+    "fetchedAt": "2026-12-02T04:20:10.339Z",
     "list": [
       {
         "id": "1d1f98e0",
@@ -278,21 +362,14 @@
     "currentRoundName": "Round 8",
     "nonFinalsRoundsInGrade": 15,
     "nonFinalsRounds": 8,
-    "covered": 2,
-    "complete": false,
-    "missing": [
-      "Round 10",
-      "Round 11",
-      "Round 12",
-      "Round 13",
-      "Round 14",
-      "Round 15"
-    ],
+    "covered": 8,
+    "complete": true,
+    "missing": [],
     "finalsRoundsInGrade": 2,
-    "lastGameDate": "2026-12-12",
-    "checkedAt": "2026-12-01T06:52:21.576Z"
+    "lastGameDate": "2027-03-06",
+    "checkedAt": "2026-12-02T04:20:10.340Z"
   },
   "firstSeenAt": "2026-11-15T09:15:39.262Z",
-  "lastChangeAt": "2026-12-01T06:52:21.577Z",
-  "lastCheckedAt": "2026-12-01T06:52:21.577Z"
+  "lastChangeAt": "2026-12-02T04:20:10.341Z",
+  "lastCheckedAt": "2026-12-02T04:20:10.341Z"
 }
