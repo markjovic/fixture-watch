@@ -1,0 +1,4 @@
+{
+  "_comment": "Monthly keep-alive. GitHub disables scheduled workflows on a public repo after 60 days without repository activity, and fixture-watch can legitimately go months without a state commit between seasons.",
+  "lastKeepAlive": "2026-12-02T16:06:10Z"
+}
