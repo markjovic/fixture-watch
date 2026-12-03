@@ -288,7 +288,7 @@
   },
   "rounds": {
     "gid": "6676abfd",
-    "fetchedAt": "2026-11-30T06:30:47.716Z",
+    "fetchedAt": "2026-12-03T04:16:24.306Z",
     "list": [
       {
         "id": "83a6745f",
@@ -413,14 +413,14 @@
         "id": "0e17546c",
         "name": "Semi Finals",
         "number": 1,
-        "current": true,
+        "current": false,
         "isFinalsRound": true
       },
       {
         "id": "85241331",
         "name": "Grand Final",
         "number": 2,
-        "current": false,
+        "current": true,
         "isFinalsRound": true
       }
     ]
@@ -428,18 +428,18 @@
   "coverage": {
     "gid": "6676abfd",
     "roundsInGrade": 19,
-    "fromRound": 1,
-    "currentRoundName": "Semi Finals",
+    "fromRound": 2,
+    "currentRoundName": "Grand Final",
     "nonFinalsRoundsInGrade": 17,
-    "nonFinalsRounds": 17,
-    "covered": 17,
+    "nonFinalsRounds": 16,
+    "covered": 16,
     "complete": true,
     "missing": [],
     "finalsRoundsInGrade": 2,
     "lastGameDate": "2026-12-07",
-    "checkedAt": "2026-11-30T07:30:31.286Z"
+    "checkedAt": "2026-12-03T04:16:24.307Z"
   },
   "firstSeenAt": "2026-11-15T09:15:41.590Z",
   "lastChangeAt": "2026-11-30T07:30:31.286Z",
-  "lastCheckedAt": "2026-11-30T07:30:31.286Z"
+  "lastCheckedAt": "2026-12-03T04:16:24.307Z"
 }
