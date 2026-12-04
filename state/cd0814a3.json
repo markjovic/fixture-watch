@@ -139,7 +139,7 @@
       "opp": "B13 Vermont Vultures 1",
       "oppId": "2aa16d40",
       "home": true,
-      "st": "IN_PROGRESS",
+      "st": "FINAL",
       "gid": "7d0c2383",
       "gn": "Friday U13 Boys A",
       "rn": "Round 9",
@@ -162,7 +162,7 @@
   },
   "rounds": {
     "gid": "7d0c2383",
-    "fetchedAt": "2026-12-04T07:30:22.473Z",
+    "fetchedAt": "2026-12-04T08:31:00.134Z",
     "list": [
       {
         "id": "0a59f82d",
@@ -311,9 +311,9 @@
     ],
     "finalsRoundsInGrade": 2,
     "lastGameDate": "2026-12-11",
-    "checkedAt": "2026-12-04T07:30:22.473Z"
+    "checkedAt": "2026-12-04T08:31:00.134Z"
   },
   "firstSeenAt": "2026-11-15T09:15:43.992Z",
-  "lastChangeAt": "2026-12-04T07:30:22.474Z",
-  "lastCheckedAt": "2026-12-04T07:30:22.474Z"
+  "lastChangeAt": "2026-12-04T08:31:00.135Z",
+  "lastCheckedAt": "2026-12-04T08:31:00.135Z"
 }
