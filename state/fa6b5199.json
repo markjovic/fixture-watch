@@ -125,7 +125,7 @@
       "opp": "U13 MMB07",
       "oppId": "782b3320",
       "home": false,
-      "st": "UPCOMING",
+      "st": "IN_PROGRESS",
       "gid": "ed7c738b",
       "gn": "Saturday U13 Boys B",
       "rn": "Round 8",
@@ -218,7 +218,7 @@
   },
   "rounds": {
     "gid": "ed7c738b",
-    "fetchedAt": "2026-12-01T06:52:27.310Z",
+    "fetchedAt": "2026-12-05T04:00:58.269Z",
     "list": [
       {
         "id": "8d5a9649",
@@ -346,9 +346,9 @@
     "missing": [],
     "finalsRoundsInGrade": 2,
     "lastGameDate": "2027-02-27",
-    "checkedAt": "2026-12-01T06:52:27.310Z"
+    "checkedAt": "2026-12-05T04:00:58.269Z"
   },
   "firstSeenAt": "2026-11-15T09:15:46.433Z",
-  "lastChangeAt": "2026-11-28T03:00:44.948Z",
-  "lastCheckedAt": "2026-12-01T06:52:27.310Z"
+  "lastChangeAt": "2026-12-05T04:00:58.269Z",
+  "lastCheckedAt": "2026-12-05T04:00:58.269Z"
 }
