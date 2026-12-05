@@ -125,7 +125,7 @@
       "opp": "B13 Waverley 8",
       "oppId": "27d4cb93",
       "home": true,
-      "st": "UPCOMING",
+      "st": "IN_PROGRESS",
       "gid": "ac2c5793",
       "gn": "Saturday U13 Boys CR",
       "rn": "Round 8",
@@ -232,7 +232,7 @@
   },
   "rounds": {
     "gid": "ac2c5793",
-    "fetchedAt": "2026-12-02T04:20:10.339Z",
+    "fetchedAt": "2026-12-05T01:01:02.625Z",
     "list": [
       {
         "id": "1d1f98e0",
@@ -367,9 +367,9 @@
     "missing": [],
     "finalsRoundsInGrade": 2,
     "lastGameDate": "2027-03-06",
-    "checkedAt": "2026-12-02T04:20:10.340Z"
+    "checkedAt": "2026-12-05T01:01:02.626Z"
   },
   "firstSeenAt": "2026-11-15T09:15:39.262Z",
-  "lastChangeAt": "2026-12-02T04:20:10.341Z",
-  "lastCheckedAt": "2026-12-02T04:20:10.341Z"
+  "lastChangeAt": "2026-12-05T01:01:02.627Z",
+  "lastCheckedAt": "2026-12-05T01:01:02.627Z"
 }
