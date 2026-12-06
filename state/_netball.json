@@ -11,6 +11,11 @@
           "teamName": "Park Orchards 9U Storm",
           "competitionName": "FRI - 2026 MENA - Club Competition AUTUMN 9 & U NetSetGo",
           "firstSeen": "2026-11-28"
+        },
+        "9fd4dd60beb38298": {
+          "teamName": "11U Storm",
+          "competitionName": "FRI - 2026 MENA - Club Competition AUTUMN 9 & U NetSetGo",
+          "firstSeen": "2026-12-06"
         }
       },
       "registrations": {
@@ -84,8 +89,8 @@
       "teamsTab": {}
     }
   },
-  "lastSuccess": "2026-12-06T22:30:34.932Z",
-  "lastAttempt": "2026-12-06T22:30:34.932Z",
+  "lastSuccess": "2026-12-06T23:30:22.338Z",
+  "lastAttempt": "2026-12-06T23:30:22.338Z",
   "lastError": null,
   "lastErrorTeamsTab": null
 }
