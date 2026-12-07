@@ -279,7 +279,7 @@
       "opp": "Yarra Road Hooperz",
       "oppId": "555b9790",
       "home": false,
-      "st": "UPCOMING",
+      "st": "IN_PROGRESS",
       "gid": "6676abfd",
       "gn": "Monday Boys Grade 6",
       "rn": "Grand Final",
@@ -288,7 +288,7 @@
   },
   "rounds": {
     "gid": "6676abfd",
-    "fetchedAt": "2026-12-03T04:16:24.306Z",
+    "fetchedAt": "2026-12-07T06:30:15.530Z",
     "list": [
       {
         "id": "83a6745f",
@@ -437,9 +437,9 @@
     "missing": [],
     "finalsRoundsInGrade": 2,
     "lastGameDate": "2026-12-07",
-    "checkedAt": "2026-12-03T04:16:24.307Z"
+    "checkedAt": "2026-12-07T06:30:15.530Z"
   },
   "firstSeenAt": "2026-11-15T09:15:41.590Z",
-  "lastChangeAt": "2026-11-30T07:30:31.286Z",
-  "lastCheckedAt": "2026-12-03T04:16:24.307Z"
+  "lastChangeAt": "2026-12-07T06:30:15.531Z",
+  "lastCheckedAt": "2026-12-07T06:30:15.531Z"
 }
