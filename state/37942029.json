@@ -232,7 +232,7 @@
   },
   "rounds": {
     "gid": "ac2c5793",
-    "fetchedAt": "2026-12-07T01:30:26.635Z",
+    "fetchedAt": "2026-12-08T00:00:59.698Z",
     "list": [
       {
         "id": "1d1f98e0",
@@ -287,14 +287,14 @@
         "id": "9a6afc39",
         "name": "Round 8",
         "number": 8,
-        "current": true,
+        "current": false,
         "isFinalsRound": false
       },
       {
         "id": "34117cad",
         "name": "Round 9",
         "number": 9,
-        "current": false,
+        "current": true,
         "isFinalsRound": false
       },
       {
@@ -358,18 +358,18 @@
   "coverage": {
     "gid": "ac2c5793",
     "roundsInGrade": 17,
-    "fromRound": 8,
-    "currentRoundName": "Round 8",
+    "fromRound": 9,
+    "currentRoundName": "Round 9",
     "nonFinalsRoundsInGrade": 15,
-    "nonFinalsRounds": 8,
-    "covered": 8,
+    "nonFinalsRounds": 7,
+    "covered": 7,
     "complete": true,
     "missing": [],
     "finalsRoundsInGrade": 2,
     "lastGameDate": "2027-03-06",
-    "checkedAt": "2026-12-07T01:30:26.635Z"
+    "checkedAt": "2026-12-08T00:00:59.699Z"
   },
   "firstSeenAt": "2026-11-15T09:15:39.262Z",
   "lastChangeAt": "2026-12-07T01:30:26.636Z",
-  "lastCheckedAt": "2026-12-07T01:30:26.636Z"
+  "lastCheckedAt": "2026-12-08T00:00:59.700Z"
 }
