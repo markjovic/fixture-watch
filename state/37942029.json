@@ -133,7 +133,7 @@
     },
     "ccf425a6": {
       "d": "2026-12-12",
-      "t": "11:45",
+      "t": "11:00",
       "v": "Wantirna College",
       "c": "Court 2",
       "opp": "B13 Vermont Vultures 18",
@@ -232,7 +232,7 @@
   },
   "rounds": {
     "gid": "ac2c5793",
-    "fetchedAt": "2026-12-08T00:00:59.698Z",
+    "fetchedAt": "2026-12-09T22:24:12.607Z",
     "list": [
       {
         "id": "1d1f98e0",
@@ -367,9 +367,9 @@
     "missing": [],
     "finalsRoundsInGrade": 2,
     "lastGameDate": "2027-03-06",
-    "checkedAt": "2026-12-08T00:00:59.699Z"
+    "checkedAt": "2026-12-09T22:24:12.634Z"
   },
   "firstSeenAt": "2026-11-15T09:15:39.262Z",
-  "lastChangeAt": "2026-12-07T01:30:26.636Z",
-  "lastCheckedAt": "2026-12-08T00:00:59.700Z"
+  "lastChangeAt": "2026-12-09T22:24:12.634Z",
+  "lastCheckedAt": "2026-12-09T22:24:12.634Z"
 }
