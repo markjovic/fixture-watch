@@ -153,7 +153,7 @@
       "opp": "B13 Heathmont Hornets 1",
       "oppId": "3fb096b6",
       "home": true,
-      "st": "IN_PROGRESS",
+      "st": "FINAL",
       "gid": "7d0c2383",
       "gn": "Friday U13 Boys A",
       "rn": "Round 10",
@@ -162,7 +162,7 @@
   },
   "rounds": {
     "gid": "7d0c2383",
-    "fetchedAt": "2026-12-11T07:00:20.527Z",
+    "fetchedAt": "2026-12-11T07:30:35.859Z",
     "list": [
       {
         "id": "0a59f82d",
@@ -311,9 +311,9 @@
     ],
     "finalsRoundsInGrade": 2,
     "lastGameDate": "2026-12-11",
-    "checkedAt": "2026-12-11T07:00:20.527Z"
+    "checkedAt": "2026-12-11T07:30:35.859Z"
   },
   "firstSeenAt": "2026-11-15T09:15:43.992Z",
-  "lastChangeAt": "2026-12-11T07:00:20.527Z",
-  "lastCheckedAt": "2026-12-11T07:00:20.527Z"
+  "lastChangeAt": "2026-12-11T07:30:35.860Z",
+  "lastCheckedAt": "2026-12-11T07:30:35.860Z"
 }
