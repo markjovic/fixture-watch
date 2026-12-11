@@ -7,7 +7,7 @@
     "club": "Kilsyth Basketball",
     "sid": "96c25259",
     "seasonName": "Spring 2026",
-    "seasonStatus": "ACTIVE",
+    "seasonStatus": "COMPLETED",
     "endDate": "2026-12-11",
     "comp": "After School",
     "assoc": "Kilsyth Basketball",
@@ -288,7 +288,7 @@
   },
   "rounds": {
     "gid": "6676abfd",
-    "fetchedAt": "2026-12-07T06:30:15.530Z",
+    "fetchedAt": "2026-12-11T21:22:54.091Z",
     "list": [
       {
         "id": "83a6745f",
@@ -437,9 +437,9 @@
     "missing": [],
     "finalsRoundsInGrade": 2,
     "lastGameDate": "2026-12-07",
-    "checkedAt": "2026-12-07T07:30:59.596Z"
+    "checkedAt": "2026-12-11T21:22:54.091Z"
   },
   "firstSeenAt": "2026-11-15T09:15:41.590Z",
   "lastChangeAt": "2026-12-07T07:30:59.597Z",
-  "lastCheckedAt": "2026-12-07T07:30:59.597Z"
+  "lastCheckedAt": "2026-12-11T21:22:54.091Z"
 }

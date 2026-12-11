@@ -39,23 +39,6 @@
             "regGid": "b6430770",
             "regGrade": "Saturday U11 Boys ARES"
           },
-          "8ebe650a": {
-            "tid": "8ebe650a",
-            "name": "Coyotes",
-            "sport": "basketball",
-            "club": "Kilsyth Basketball",
-            "clubId": "5433b0e3",
-            "sid": "96c25259",
-            "seasonName": "Spring 2026",
-            "seasonStatus": "ACTIVE",
-            "startDate": "2026-07-13",
-            "endDate": "2026-12-11",
-            "comp": "After School",
-            "assoc": "Kilsyth Basketball",
-            "assocId": "5433b0e3",
-            "regGid": "6676abfd",
-            "regGrade": "Monday Boys Grade 6"
-          },
           "cd0814a3": {
             "tid": "cd0814a3",
             "name": "B13 Spirit Magic 1",
@@ -89,6 +72,23 @@
             "assocId": "5433b0e3",
             "regGid": "ed7c738b",
             "regGrade": "Saturday U13 Boys B"
+          },
+          "8ebe650a": {
+            "tid": "8ebe650a",
+            "name": "Coyotes",
+            "sport": "basketball",
+            "club": "Kilsyth Basketball",
+            "clubId": "5433b0e3",
+            "sid": "96c25259",
+            "seasonName": "Spring 2026",
+            "seasonStatus": "COMPLETED",
+            "startDate": "2026-07-13",
+            "endDate": "2026-12-11",
+            "comp": "After School",
+            "assoc": "Kilsyth Basketball",
+            "assocId": "5433b0e3",
+            "regGid": "6676abfd",
+            "regGrade": "Monday Boys Grade 6"
           },
           "502c83d9": {
             "tid": "502c83d9",
