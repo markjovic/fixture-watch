@@ -139,7 +139,7 @@
       "opp": "SCYC U13 B02",
       "oppId": "f5e1b22a",
       "home": true,
-      "st": "UPCOMING",
+      "st": "IN_PROGRESS",
       "gid": "ed7c738b",
       "gn": "Saturday U13 Boys B",
       "rn": "Round 9",
@@ -218,7 +218,7 @@
   },
   "rounds": {
     "gid": "ed7c738b",
-    "fetchedAt": "2026-12-08T00:01:05.515Z",
+    "fetchedAt": "2026-12-12T03:00:43.230Z",
     "list": [
       {
         "id": "8d5a9649",
@@ -346,9 +346,9 @@
     "missing": [],
     "finalsRoundsInGrade": 2,
     "lastGameDate": "2027-02-27",
-    "checkedAt": "2026-12-08T00:01:05.516Z"
+    "checkedAt": "2026-12-12T03:00:43.231Z"
   },
   "firstSeenAt": "2026-11-15T09:15:46.433Z",
-  "lastChangeAt": "2026-12-05T05:00:25.590Z",
-  "lastCheckedAt": "2026-12-08T00:01:05.516Z"
+  "lastChangeAt": "2026-12-12T03:00:43.231Z",
+  "lastCheckedAt": "2026-12-12T03:00:43.231Z"
 }
