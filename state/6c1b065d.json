@@ -3,7 +3,7 @@
   "reg": {
     "tid": "6c1b065d",
     "sport": "basketball",
-    "name": "Spirit Magic 13-1",
+    "name": "Spirit Magic B14.1",
     "club": "Eltham-Dandenong Junior Basketball Tournament",
     "sid": "c9f1e5a9",
     "seasonName": "2027",
@@ -23,5 +23,5 @@
   "coverage": null,
   "firstSeenAt": "2026-12-13T03:17:02.207Z",
   "lastChangeAt": "2026-12-13T03:17:02.207Z",
-  "lastCheckedAt": "2026-12-13T03:17:02.207Z"
+  "lastCheckedAt": "2026-12-14T00:30:30.107Z"
 }
