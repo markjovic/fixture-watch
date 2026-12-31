@@ -4,7 +4,7 @@
       "teams": {
         "9fd4dd60beb38298": {
           "teamName": "11U Storm",
-          "competitionName": "2027 MENA - Club Competition AUTUMN SAT 11U to OPEN + ALL ABILITIES",
+          "competitionName": "MENA - Club Competition AUTUMN SAT U11 to OPEN + ALL ABILITIES",
           "firstSeen": "2026-12-06"
         }
       },
@@ -79,8 +79,8 @@
       "teamsTab": {}
     }
   },
-  "lastSuccess": "2026-12-31T20:30:58.930Z",
-  "lastAttempt": "2026-12-31T20:30:58.930Z",
+  "lastSuccess": "2026-12-31T21:30:22.042Z",
+  "lastAttempt": "2026-12-31T21:30:22.042Z",
   "lastError": null,
   "lastErrorTeamsTab": null
 }
