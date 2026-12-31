@@ -2,16 +2,6 @@
   "players": {
     "p1": {
       "teams": {
-        "3eff9bb2057e57b9": {
-          "teamName": "Park Orchards 9U Storm",
-          "competitionName": "FRI - 2026 MENA - Club Competition AUTUMN 9 & U NetSetGo",
-          "firstSeen": "2026-11-28"
-        },
-        "0b641f3eecc3c4b5": {
-          "teamName": "Park Orchards 9U Storm",
-          "competitionName": "MENA - Club Competition SPRING FRI 9 & U NETSETGO",
-          "firstSeen": "2026-11-28"
-        },
         "9fd4dd60beb38298": {
           "teamName": "11U Storm",
           "competitionName": "2027 MENA - Club Competition AUTUMN SAT 11U to OPEN + ALL ABILITIES",
@@ -89,8 +79,8 @@
       "teamsTab": {}
     }
   },
-  "lastSuccess": "2026-12-31T11:30:41.435Z",
-  "lastAttempt": "2026-12-31T11:30:41.435Z",
+  "lastSuccess": "2026-12-31T20:00:41.893Z",
+  "lastAttempt": "2026-12-31T20:00:41.893Z",
   "lastError": null,
   "lastErrorTeamsTab": null
 }
